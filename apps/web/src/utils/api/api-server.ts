@@ -15,6 +15,15 @@ type FetchOutcome =
     | { ok: true; response: Response }
     | { ok: false; status: number; message: string };
 
+/**
+ * Authenticated fetch for server-side code. Parses the response with `schema`
+ * and redirects to login on 401.
+ *
+ * @param allowRetryOn401 Refresh the token and retry once on 401. Only works in
+ * Server Actions and Route Handlers. Server Components can't set cookies, so
+ * rotation fails after the refresh endpoint has already rotated the token.
+ * Leave it `false` there. `proxy.ts` refreshes tokens before render.
+ */
 export const apiServer = async <T extends z.ZodTypeAny>(
     path: string,
     schema: T,
@@ -116,6 +125,13 @@ export async function callRefreshEndpoint(cookieString: string): Promise<Respons
     });
 }
 
+/**
+ * Calls `/auth/refresh` and writes the rotated cookies to the cookie store.
+ *
+ * Only works where cookies are writable (Server Actions, Route Handlers).
+ * In a Server Component `cookieStore.set` throws. The refresh has already
+ * happened by then, so this returns `false` and the new tokens are lost.
+ */
 async function tokenRotation(): Promise<boolean> {
     const cookieStore = await cookies();
     const response = await callRefreshEndpoint(cookieStore.toString());
