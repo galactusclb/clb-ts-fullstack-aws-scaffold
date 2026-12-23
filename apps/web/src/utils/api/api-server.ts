@@ -139,6 +139,7 @@ async function tokenRotation(): Promise<boolean> {
                 secure: !!attrs['secure'],
                 path: typeof attrs['path'] === 'string' ? attrs['path'] : '/',
                 sameSite: attrs['samesite'] as 'lax' | 'strict' | 'none' | undefined,
+                maxAge: typeof attrs['max-age'] === 'string' ? Number(attrs['max-age']) : undefined,
             });
         }
     } catch {
