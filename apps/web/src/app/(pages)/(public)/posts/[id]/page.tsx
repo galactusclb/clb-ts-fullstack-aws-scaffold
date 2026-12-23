@@ -4,8 +4,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { getPublishedPosts } from '@/features/post/index.server';
 import { PostContainer } from '@/features/views/public/post';
 
-export const dynamicParams = true;
-
 export async function generateStaticParams() {
     try {
         const result = await getPublishedPosts();
