@@ -10,6 +10,7 @@ import { authQueries } from '@/features/auth';
 import { meFullResponseSchema } from '@/models/user.schema';
 import { useAuthStore } from '@/store/auth.store';
 import { apiGet } from '@/utils/api/api-client';
+import { AUTH } from '@/utils/constants/auth';
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
     const { setUser, clearUser, setLoading } = useAuthStore();
@@ -24,6 +25,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
             return res.data;
         },
         retry: false,
+        refetchOnWindowFocus: (query) => query.state.data != null,
     });
 
     useEffect(() => {
@@ -35,7 +37,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
                 clearUser();
                 const isProtected = PROTECTED_ROUTES.some((r) => pathname.startsWith(r));
                 if (isProtected) {
-                    router.replace(`${ROUTES.login}?returnTo=${pathname}`);
+                    router.replace(
+                        `${ROUTES.login}?${AUTH.QUERY_PARAMS.RETURN_TO}=${encodeURIComponent(pathname)}`
+                    );
                 }
             }
         }

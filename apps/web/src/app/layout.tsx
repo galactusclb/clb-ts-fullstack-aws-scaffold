@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { Suspense } from 'react';
 
 import Header from '@/components/shared/header/header';
+import AuthProvider from '@/components/shared/providers/auth-provider';
 import ProviderWrapper from '@/components/shared/providers/provider-wrapper';
 import ServerDataProvider from '@/components/shared/providers/server-data-provider';
 import { Toaster } from '@/components/ui/sonner';
@@ -37,8 +38,10 @@ export default async function RootLayout({
                 <Suspense>
                     <ProviderWrapper>
                         <ServerDataProvider>
-                            <Header />
-                            <main className="flex-1 overflow-auto">{children}</main>
+                            <AuthProvider>
+                                <Header />
+                                <main className="flex-1 overflow-auto">{children}</main>
+                            </AuthProvider>
                         </ServerDataProvider>
                     </ProviderWrapper>
                 </Suspense>
