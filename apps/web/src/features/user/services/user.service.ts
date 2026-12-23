@@ -9,6 +9,6 @@ export const fetchMyPostsServer = async () => {
     const cookieStore = await cookies();
     if (!cookieStore.has('refresh_token')) return [];
 
-    const response = await apiServer(userQueries.myPosts.endpoint, postListResponseSchema, {}, true);
+    const response = await apiServer(userQueries.myPosts.endpoint, postListResponseSchema);
     return response.success ? response.data : [];
 };
