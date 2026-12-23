@@ -59,6 +59,22 @@ export async function apiPatch<TSchema extends z.ZodTypeAny, TBody>(
     }
 }
 
+export async function apiPut<TSchema extends z.ZodTypeAny, TBody>(
+    url: string,
+    body: TBody,
+    schema: TSchema,
+    config?: AxiosRequestConfig
+): Promise<z.infer<TSchema>> {
+    try {
+        const res = await apiClient.put(url, body, config);
+        const parsed = schema.parse(res.data);
+        checkIfEnvelopeFailed(parsed, res.status);
+        return parsed;
+    } catch (error: unknown) {
+        parseThrowApiClientError(error);
+    }
+}
+
 export async function apiDelete(url: string, config?: AxiosRequestConfig): Promise<void> {
     try {
         await apiClient.delete(url, config);
