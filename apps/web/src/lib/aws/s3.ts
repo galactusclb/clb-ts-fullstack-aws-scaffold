@@ -14,7 +14,13 @@ export const getS3ClientInstance = async (): Promise<S3Instance> => {
     if (instance) return instance;
 
     instance = {
-        client: new S3Client({ region: constants.AWS.REGION }),
+        client: new S3Client({
+            ...(constants.AWS.ENDPOINT && {
+                endpoint: constants.AWS.ENDPOINT,
+                forcePathStyle: true,
+            }),
+            region: constants.AWS.REGION,
+        }),
         region: constants.AWS.REGION,
         bucket: constants.AWS.S3_BUCKET_NAME,
     };

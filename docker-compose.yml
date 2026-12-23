@@ -1,5 +1,39 @@
 name: scafold-post-repo
 services:
+  # Local S3. Create the bucket once after the first start:
+  #   AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test \
+  #     aws --endpoint-url http://localhost:4566 --region us-east-1 s3 mb s3://scafold-dev-bucket
+  floci:
+    image: floci/floci:latest
+    container_name: floci
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: s3
+      FLOCI_STORAGE_MODE: hybrid
+      DEFAULT_REGION: us-east-1
+    volumes:
+      - floci_data:/var/lib/floci
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    restart: always
+    networks:
+      - inner-net
+
+  floci-ui:
+    image: floci/floci-ui
+    ports:
+      - "4501:4500"
+    environment:
+      - FLOCI_ENDPOINT=http://floci:4566
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - VITE_USE_POLLING=true
+    depends_on:
+      - floci
+    networks:
+      - inner-net
+
   db:
     image: bitnami/postgresql:latest
     container_name: db
@@ -112,8 +146,11 @@ services:
       AWS_REGION: 'us-east-1'
       AWS_SECRET_MANAGER_SECRET_NAME: 'sampleapp/app-config/dev'
       AWS_CLOUDFRONT_DOMAIN: 'https://sample.com'
+      AWS_ENDPOINT_OVERRIDE_URL: http://floci:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_S3_BUCKET_NAME: scafold-dev-bucket
     env_file:
-      - .env.infra
       - ./apps/web/.env.infra
     volumes:
       - ./apps/web/src:/app/src
@@ -126,6 +163,8 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      floci:
+        condition: service_started
 
 networks:
   inner-net:
@@ -134,3 +173,4 @@ volumes:
   db_data:
   db_replica_data:
   redis_data:
+  floci_data:

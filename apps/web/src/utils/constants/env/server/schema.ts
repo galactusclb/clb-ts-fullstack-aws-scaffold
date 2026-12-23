@@ -5,6 +5,7 @@ export const apiBuildEnvSchema = z.object({
 });
 
 export const awsRuntimeEnvSchema = z.object({
+    AWS_ENDPOINT_OVERRIDE_URL: z.string().optional(),
     AWS_REGION: z.string().min(1, 'AWS_REGION is required'),
     AWS_SECRET_MANAGER_SECRET_NAME: z.string().min(1, 'AWS_SECRET_MANAGER_SECRET_NAME is required'),
     AWS_CLOUDFRONT_DOMAIN: z.string().min(1, 'AWS_CLOUDFRONT_DOMAIN is required'),

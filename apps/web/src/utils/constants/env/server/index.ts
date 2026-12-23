@@ -13,6 +13,7 @@ function getApiEnv() {
 function getAwsEnv() {
     if (!_aws) {
         _aws = awsRuntimeEnvSchema.parse({
+            AWS_ENDPOINT_OVERRIDE_URL: process.env.AWS_ENDPOINT_OVERRIDE_URL || undefined,
             AWS_REGION: process.env.AWS_REGION,
             AWS_SECRET_MANAGER_SECRET_NAME: process.env.AWS_SECRET_MANAGER_SECRET_NAME,
             AWS_CLOUDFRONT_DOMAIN: process.env.AWS_CLOUDFRONT_DOMAIN,
@@ -28,6 +29,7 @@ export const constants = {
     },
     get AWS() {
         return {
+            ENDPOINT: getAwsEnv().AWS_ENDPOINT_OVERRIDE_URL,
             REGION: getAwsEnv().AWS_REGION,
             SECRET_MANAGER_SECRET_NAME: getAwsEnv().AWS_SECRET_MANAGER_SECRET_NAME,
             CLOUDFRONT_DOMAIN: getAwsEnv().AWS_CLOUDFRONT_DOMAIN,
