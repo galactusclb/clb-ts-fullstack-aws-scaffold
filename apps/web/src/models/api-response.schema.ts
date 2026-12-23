@@ -44,7 +44,10 @@ export const apiResponseSchema = {
             failureSchema,
         ]),
 };
+//form field zod error in response
+export const fieldIssueSchema = z.object({ path: z.string(), message: z.string() });
 
+export type FieldIssue = z.infer<typeof fieldIssueSchema>;
 export type ApiError = z.infer<typeof apiErrorSchema>;
 export type ApiMeta = z.infer<typeof apiMetaSchema>;
 export type ApiResponse<T> = z.infer<ReturnType<typeof apiResponseSchema.single<z.ZodType<T>>>>;
