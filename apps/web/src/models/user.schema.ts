@@ -10,13 +10,13 @@ export enum UserRole {
 export const userResponseSchema = z.object({
     id: z.string(),
     email: z.string().email(),
-    role: z.nativeEnum(UserRole),
+    role: z.enum(UserRole),
     createdAt: z.string(),
 });
 
 export const meFullResponseSchema = apiResponseSchema.single(userResponseSchema);
 
-export const logoutResponseSchema = apiResponseSchema.single(z.void());
+export const logoutResponseSchema = apiResponseSchema.single(z.void().optional());
 
 export type User = z.infer<typeof userResponseSchema>;
 export type MeFullResponse = z.infer<typeof meFullResponseSchema>;
