@@ -32,7 +32,8 @@ export const apiServer = async <T extends z.ZodTypeAny>(
 ): Promise<z.infer<T>> => {
     try {
         const response = await fetchOrRedirect(path, init, allowRetryOn401);
-        return schema.parse(await response.json());
+        const body = response.status === 204 ? { success: true } : await response.json();
+        return schema.parse(body);
     } catch (error) {
         unstable_rethrow(error);
         if (error instanceof DOMException && error.name === 'AbortError') throw error;

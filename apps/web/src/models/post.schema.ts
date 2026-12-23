@@ -15,6 +15,7 @@ export const postSchema = z.object({
 
 export const postListResponseSchema = apiResponseSchema.list(postSchema);
 export const postSingleResponseSchema = apiResponseSchema.single(postSchema);
+export const postDeleteResponseSchema = apiResponseSchema.single(z.void().optional());
 
 export type Post = z.infer<typeof postSchema>;
 export type PostListResponse = z.infer<typeof postListResponseSchema>;
