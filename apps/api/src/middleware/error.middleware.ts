@@ -1,20 +1,21 @@
 import { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 
+import { logger } from '@/lib/logger/index.ts';
 import { Prisma } from '@/prisma/client';
 
 import { AppError, IsAuthMiddlewareMissingError } from '../utils/errors/app-errors.ts';
 import { HttpError } from '../utils/errors/http-error.ts';
 
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
-    console.error('[Error]', err);
+    logger.error('[Error]', { err });
 
     let statusCode = 500;
     let message = 'Internal server error';
     let details: unknown;
 
     if (err instanceof IsAuthMiddlewareMissingError) {
-        console.error('[Implementation Bug]', err.message);
+        logger.error('[Implementation Bug]', { message: err.message });
         return res.status(500).json({ success: false, error: 'Something went wrong' });
     }
 
