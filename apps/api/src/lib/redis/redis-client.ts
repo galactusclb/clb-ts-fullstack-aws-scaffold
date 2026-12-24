@@ -4,7 +4,6 @@ import { traceAsync } from '@/lib/aws/xray';
 
 import type { Redis as RedisClient } from 'ioredis';
 
-
 export * as redisUtils from './utils';
 
 export type RedisConfig = {
@@ -40,6 +39,12 @@ const TRACED_COMMANDS = [
 ] as const;
 
 export let redisClient: RedisClient | null = null;
+
+export function resolveRedisConfig(): RedisConfig {
+    return process.env.REDIS_CLIENT_URL
+        ? { url: process.env.REDIS_CLIENT_URL, host: '', port: 6379 }
+        : { host: process.env.REDIS_HOST ?? 'localhost', port: 6379 };
+}
 
 export function getRedisClient(config: RedisConfig): RedisClient {
     if (!redisClient) {
