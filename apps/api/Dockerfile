@@ -1,6 +1,6 @@
-FROM node:lts-alpine
+FROM node:24-alpine
 
-RUN npm install -g pnpm
+RUN npm install -g pnpm@12.26.0
 
 WORKDIR /app
 
