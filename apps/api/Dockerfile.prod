@@ -30,6 +30,7 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src/lib/prisma/generated ./src/lib/prisma/generated
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/entrypoint.sh ./entrypoint.sh
+COPY --from=builder /app/prisma.config.ts ./
 
 RUN chmod +x ./entrypoint.sh
 
