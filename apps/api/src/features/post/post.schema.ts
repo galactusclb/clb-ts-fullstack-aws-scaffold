@@ -12,9 +12,12 @@ export const postFilterSchema = paginationSchema.merge(sortSchema).extend({
         .optional(),
 });
 
-const postIdParams = postResponseSchema.pick({id: true});
+const postIdParams = postResponseSchema.pick({ id: true });
 
-export const createPostSchema = { body: basePostSchema };
+// The default lives here only: on Zod 4 it would also apply inside `.partial()`
+export const createPostSchema = {
+    body: basePostSchema.extend({ published: z.boolean().default(false) }),
+};
 export const getPostsSchema = { query: postFilterSchema };
 export const getPostByIdSchema = { params: postIdParams };
 export const updatePostSchema = { body: basePostSchema.partial(), params: postIdParams };
