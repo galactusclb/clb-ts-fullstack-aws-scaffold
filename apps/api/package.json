@@ -6,8 +6,9 @@
     "scripts": {
         "dev": "tsx watch src/server.ts",
         "clean": "rm -rf dist",
-        "build": "tsc --noEmit && tsup",
+        "build": "tsc --noEmit -p tsconfig.build.json && tsup",
         "start": "node dist/server.js",
+        "test": "vitest",
         "lint": "eslint src/",
         "generate": "prisma generate",
         "migrate": "prisma migrate dev",
@@ -29,15 +30,27 @@
         "tsup": "^8.5.1",
         "tsx": "^4.21.0",
         "typescript": "^5.8.3",
-        "typescript-eslint": "^8.58.2"
+        "typescript-eslint": "^8.58.2",
+        "vitest": "^4.1.10"
     },
     "dependencies": {
+        "@aws-sdk/client-s3": "^3.1121.0",
         "@aws-sdk/rds-signer": "^3.1047.0",
+        "@bull-board/api": "^9.4.0",
+        "@bull-board/express": "^9.4.0",
+        "@opentelemetry/api": "~1.9.1",
+        "@opentelemetry/auto-instrumentations-node": "^0.80.0",
+        "@opentelemetry/exporter-trace-otlp-http": "^0.222.0",
+        "@opentelemetry/resources": "^2.11.0",
+        "@opentelemetry/sdk-node": "^0.222.0",
+        "@opentelemetry/semantic-conventions": "^1.43.0",
         "@prisma/adapter-pg": "^7.5.0",
         "@prisma/client": "^7.5.0",
         "@prisma/extension-read-replicas": "^0.5.0",
+        "@prometheus-io/client": "^0.16.1",
         "aws-xray-sdk": "^3.12.0",
         "bcrypt": "^6.0.0",
+        "bullmq": "^6.1.1",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
         "dotenv": "^16.4.5",
@@ -51,6 +64,6 @@
         "pino": "^10.3.1",
         "prisma": "^7.0.0",
         "sanitize-html": "^2.17.4",
-        "zod": "^3.24.4"
+        "zod": "^4.4.3"
     }
 }
