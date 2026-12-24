@@ -1,1 +1,1 @@
-export { default as routes } from './auth.route.ts';
+export { createAuthModule } from './auth.module';

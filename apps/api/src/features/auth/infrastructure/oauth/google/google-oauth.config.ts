@@ -4,7 +4,6 @@ export type GoogleOAuthConfig = {
     clientId: string;
     clientSecret: string;
     redirectUri: string;
-    webAppUrl: string;
 };
 
 let cachedConfig: Configuration | null = null;
@@ -26,7 +25,6 @@ export function getGoogleOAuthConfig(): GoogleOAuthConfig {
         clientId: clientId!,
         clientSecret: clientSecret!,
         redirectUri: redirectUri!,
-        webAppUrl: process.env.WEB_APP_URL ?? 'http://localhost:3000',
     };
 }
 

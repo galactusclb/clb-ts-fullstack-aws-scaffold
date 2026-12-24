@@ -1,12 +1,11 @@
 import { z } from 'zod';
 
-import { userSchema } from '@/schemas/user.schema';
-
-export type { User } from '@/schemas/user.schema';
+import { normalizedEmail } from '@/lib/zod/extras';
 
 const passwordSchema = z.string().min(8).max(128);
 
-export const credentialsSchema = userSchema.pick({ email: true }).extend({
+export const credentialsSchema = z.object({
+    email: normalizedEmail,
     password: passwordSchema,
 });
 
