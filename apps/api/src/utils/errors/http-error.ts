@@ -41,6 +41,12 @@ class ConflictError extends HttpError {
     }
 }
 
+class UnprocessableEntityError extends HttpError {
+    constructor(message = 'Unprocessable entity', details?: unknown) {
+        super(422, message, details);
+    }
+}
+
 class InternalServerError extends HttpError {
     constructor(message = 'Internal server error', details?: unknown) {
         super(500, message);
@@ -62,6 +68,7 @@ export {
     ForbiddenError,
     NotFoundError,
     ConflictError,
+    UnprocessableEntityError,
     InternalServerError,
     ServiceUnavailableError,
 };
