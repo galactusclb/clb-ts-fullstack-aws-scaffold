@@ -1,5 +1,8 @@
 import crypto from 'crypto';
 
+export const ACCESS_TTL_SECONDS = 15 * 60;
+export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
+
 export function randomToken(bytes = 32): string {
     return crypto.randomBytes(bytes).toString('base64url');
 }

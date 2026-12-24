@@ -3,6 +3,8 @@ import jwt from 'jsonwebtoken';
 import { constants } from '@/utils/constant';
 import { Role } from '@/utils/constant/role';
 
+import { ACCESS_TTL_SECONDS } from './token-utils';
+
 const { ACCESS_SECRET } = constants.auth;
 
 export type AccessPayload = {
@@ -13,7 +15,7 @@ export type AccessPayload = {
 
 export function signAccessToken(
     payload: AccessPayload,
-    expiresIn: jwt.SignOptions['expiresIn'] = '15m'
+    expiresIn: jwt.SignOptions['expiresIn'] = ACCESS_TTL_SECONDS
 ): string {
     const secret = ACCESS_SECRET;
     if (!secret) throw new Error('ACCESS_SECRET is not set');

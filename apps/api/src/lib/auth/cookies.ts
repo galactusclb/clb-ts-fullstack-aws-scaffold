@@ -1,5 +1,7 @@
 import { constants } from '@/utils/constant';
 
+import { ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS } from './token-utils';
+
 import type { CookieOptions, Response } from 'express';
 
 const isProd = constants.NODE_ENV;
@@ -17,12 +19,12 @@ export function setAuthCookies(
 ) {
     res.cookie('access_token', tokens.accessToken, {
         ...baseCookie,
-        maxAge: 15 * 60 * 1000,
+        maxAge: (ACCESS_TTL_SECONDS - 30) * 1000, //slightly shorter that it's JWT token
     });
 
     res.cookie('refresh_token', tokens.refreshToken, {
         ...baseCookie,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: REFRESH_TTL_SECONDS * 1000,
     });
 }
 
