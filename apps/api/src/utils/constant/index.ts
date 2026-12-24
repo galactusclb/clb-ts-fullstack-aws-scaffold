@@ -3,6 +3,7 @@ import { RoleList } from './role';
 
 export const constants = {
     NODE_ENV: process.env.NODE_ENV === 'production',
+    PORT: process.env.PORT || 4000,
     auth: {
         ACCESS_SECRET: process.env.ACCESS_SECRET,
         REFRESH_SECRET: process.env.REFRESH_SECRET,
@@ -11,6 +12,11 @@ export const constants = {
         xray: {
             enabled: process.env.AWS_XRAY_ENABLED ?? false,
             serviceName: process.env.AWS_XRAY_SERVICE_NAME ?? 'scafold-api',
+        },
+        s3: {
+            region: process.env.AWS_REGION,
+            bucketName: process.env.AWS_S3_BUCKET_NAME,
+            endpoint: process.env.AWS_ENDPOINT_OVERRIDE_URL,
         },
     },
     message: {
