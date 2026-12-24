@@ -15,7 +15,7 @@ export const baseUserSchema = z.object({
 });
 
 export const userSchema = baseUserSchema.extend({
-    id: z.string().cuid(),
+    id: z.uuid(),
     emailVerified: z.boolean(),
     googleSub: z.string().nullable(),
     role: z.nativeEnum(Roles),

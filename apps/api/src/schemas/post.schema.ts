@@ -4,7 +4,7 @@ export const basePostSchema = z.object({
     title: z.string().min(1).max(255),
     body: z.string().min(1),
     coverImageUrl: z.string().url().optional(),
-    published: z.boolean().optional().default(false),
+    published: z.boolean(),
 });
 
 export const postResponseSchema = basePostSchema.extend({
