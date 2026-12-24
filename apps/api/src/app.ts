@@ -8,7 +8,7 @@ import { routes as postRoutes } from '@/features/post';
 import { configureXray, xrayClose, xrayOpen } from '@/lib/aws/xray';
 import { logger } from '@/lib/logger';
 import { metrics } from '@/lib/metrics';
-import { isAuth } from '@/middleware/auth.middleware';
+import { isAuth, requireRole } from '@/middleware/auth.middleware';
 import { errorHandler } from '@/middleware/error.middleware.ts';
 import { httpMetrics } from '@/middleware/http-metrics.middleware';
 
@@ -22,7 +22,6 @@ const apiRouter = express.Router();
 const allowedOrigins = ['http://localhost:3000', 'http://localhost:4000', process.env.WEB_APP_URL];
 const LOG_IGNORED_PREFIXES = ['/api/health', BULL_BOARD_BASE_PATH];
 
-app.get('/metrics', metrics.handler);
 app.use(httpMetrics(LOG_IGNORED_PREFIXES));
 
 configureXray();
@@ -47,6 +46,9 @@ app.use(
 );
 
 app.use(cookieParser());
+
+app.get('/metrics', isAuth, requireRole('ADMIN'), metrics.handler);
+
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 
 app.use((req: Request, _res: Response, next) => {
@@ -68,6 +70,7 @@ app.get('/', handleRoot);
 
 apiRouter.get('/', handleRoot);
 apiRouter.get('/health', (_req, res) => res.sendStatus(200));
+
 apiRouter.use('/posts', postRoutes);
 
 const redisConnection = getRedisClient(resolveRedisConfig());
@@ -77,7 +80,7 @@ apiRouter.use('/auth', authModule.router);
 // Add each feature's queue names here to show them on the dashboard
 const queueNames: string[] = [];
 const bullBoard = createBullBoardRouter(queueNames, redisConnection);
-apiRouter.use('/admin/queues', isAuth, bullBoard.router);
+apiRouter.use('/admin/queues', isAuth, requireRole('ADMIN'), bullBoard.router);
 
 app.use('/api', apiRouter);
 
