@@ -1,18 +1,32 @@
 import { kvDel, kvGet, kvSetEx } from './kv-store.ts';
-import { randomToken, sha256Hex } from './token-utils.ts';
+import { randomToken, REFRESH_TTL_SECONDS, sha256Hex } from './token-utils.ts';
 
 import type { Redis as RedisClient } from 'ioredis';
 
 export type RefreshSession = {
     userId: string;
     sessionId: string;
+    rotated?: boolean;
 };
 
-const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60; // 7d
+const SESSION_MAX_TTL_SECONDS = 30 * 24 * 60 * 60; // 30d absolute lifetime
+const FAMILY_PREFIX = 'auth:family:';
 const KEY_PREFIX = 'auth:refresh:';
+const ROTATION_GRACE_SECONDS = 30;
+
+function keyForFamily(sessionId: string) {
+    return `${FAMILY_PREFIX}${sessionId}`;
+}
 
 function keyForHash(hash: string) {
     return `${KEY_PREFIX}${hash}`;
+}
+
+export async function createRefreshFamily(
+    redis: RedisClient | null | undefined,
+    { sessionId, userId }: RefreshSession
+): Promise<void> {
+    await kvSetEx(redis, keyForFamily(sessionId), SESSION_MAX_TTL_SECONDS, userId);
 }
 
 export function issueRefreshToken(): { token: string; tokenHash: string; sessionId: string } {
@@ -36,17 +50,25 @@ export async function getRefreshSession(
 ): Promise<RefreshSession | null> {
     const raw = await kvGet(redis, keyForHash(tokenHash));
     if (!raw) return null;
+
+    let session: RefreshSession;
     try {
-        return JSON.parse(raw) as RefreshSession;
+        session = JSON.parse(raw) as RefreshSession;
     } catch {
         return null;
     }
+
+    // A token is only as alive as its family.
+    const family = await kvGet(redis, keyForFamily(session.sessionId));
+    return family ? session : null;
 }
 
 export async function revokeRefreshSession(
     redis: RedisClient | null | undefined,
     tokenHash: string
 ): Promise<void> {
+    const session = await getRefreshSession(redis, tokenHash);
+    if (session) await kvDel(redis, keyForFamily(session.sessionId));
     await kvDel(redis, keyForHash(tokenHash));
 }
 
@@ -56,6 +78,14 @@ export async function rotateRefreshSession(
     newTokenHash: string,
     session: RefreshSession
 ): Promise<void> {
-    await revokeRefreshSession(redis, oldTokenHash);
-    await saveRefreshSession(redis, newTokenHash, session);
+    const { rotated, ...current } = session;
+    await saveRefreshSession(redis, newTokenHash, current);
+
+    if (rotated) return;
+    await kvSetEx(
+        redis,
+        keyForHash(oldTokenHash),
+        ROTATION_GRACE_SECONDS,
+        JSON.stringify({ ...current, rotated: true })
+    );
 }
