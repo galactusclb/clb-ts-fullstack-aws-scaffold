@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { ZodError } from 'zod';
 
 import { Prisma } from '@/prisma/client';
 
@@ -30,7 +31,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     if (err instanceof HttpError) {
         statusCode = err.statusCode;
         message = err.message;
-        details = err.details;
+        details = sanitizeDetails(err.details);
 
         return res.status(statusCode).json({ success: false, error: message, details });
     }
@@ -63,4 +64,14 @@ function isPrismaError(err: unknown): err is Prisma.PrismaClientKnownRequestErro
         err instanceof Prisma.PrismaClientInitializationError ||
         err instanceof Prisma.PrismaClientValidationError
     );
+}
+
+function sanitizeDetails(details: unknown): unknown {
+    if (details instanceof ZodError) {
+        return details.issues.map((issue) => ({
+            path: issue.path.join('.'),
+            message: issue.message,
+        }));
+    }
+    return details;
 }
