@@ -3,10 +3,12 @@ import cors from 'cors';
 import express, { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 
-import { routes as authRoutes } from '@/features/auth';
+import { createAuthModule } from '@/features/auth';
 import { routes as postRoutes } from '@/features/post';
 import { configureXray, xrayClose, xrayOpen } from '@/lib/aws/xray';
 import { errorHandler } from '@/middleware/error.middleware.ts';
+
+import { getRedisClient, resolveRedisConfig } from './lib/redis/redis-client';
 
 const app = express();
 const apiRouter = express.Router();
@@ -55,8 +57,12 @@ app.get('/', handleRoot);
 
 apiRouter.get('/', handleRoot);
 apiRouter.get('/health', (_req, res) => res.sendStatus(200));
-apiRouter.use('/auth', authRoutes);
 apiRouter.use('/posts', postRoutes);
+
+const redisConnection = getRedisClient(resolveRedisConfig());
+
+const authModule = createAuthModule({ redis: redisConnection });
+apiRouter.use('/auth', authModule.router);
 
 app.use('/api', apiRouter);
 
